@@ -1,0 +1,11 @@
+# Conclusiones
+
+## Conclusión — Diana Yareli Perez Martinez
+Al realizar esta práctica pude comprender de forma práctica cómo funciona la replicación de bases de datos en MariaDB `11.8.6`, tanto en el esquema maestro–esclavo como en maestro–maestro. Al principio la configuración resultó un reto, especialmente porque trabajé desde Ubuntu en WSL2 sobre Windows y tuve que configurar `netsh portproxy`, abrir el puerto `3306` en el firewall e identificar la IP de enlace correcta (`172.24.48.1`) para que el servidor de mi compañero pudiera conectarse al mío.
+
+Durante las pruebas, revisar `SHOW SLAVE STATUS\G` fue clave para diagnosticar y resolver los errores que surgieron, como el error `1198` al intentar reconfigurar sin detener la réplica y el error `1062` de llave primaria duplicada cuando probé insertar directo en el servidor esclavo. Con esto comprobé en la práctica por qué en maestro–esclavo las escrituras deben ir solo al primario, y cómo en maestro–maestro el uso de `auto_increment_increment=2` y `auto_increment_offset=2` permite trabajar en ambos nodos sin que choquen los identificadores.
+
+## Conclusión — Axel Galindo Rodriguez
+Configurar el Servidor A (`10.0.6.12`) en Ubuntu Linux me permitió entender el papel del log binario (`binlog`), las posiciones de lectura y la importancia de definir correctamente los usuarios y permisos de replicación según la IP de origen. Aunque en un inicio tuvimos complicaciones de conexión, permisos y sintaxis al enlazar ambos equipos, ir verificando paso a paso el estado del maestro (`SHOW MASTER STATUS`) y del esclavo (`SHOW SLAVE STATUS\G`) nos permitió dejar la sincronización funcionando en ambos sentidos.
+
+Con la topología maestro–maestro comprobé que ambos servidores pueden recibir inserciones y reflejar los cambios en tiempo real sobre la base `laboratorio` sin colisiones gracias a `auto_increment_offset=1` en mi equipo y `2` en el de mi compañera. Sin embargo, también quedó claro que la replicación no evita conflictos si se modifica la misma fila al mismo tiempo y que nunca sustituye a las copias de seguridad tradicionales, ya que cualquier borrado también se replica.
